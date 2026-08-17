@@ -34,12 +34,6 @@ if count == 0:
 
     conn.commit()
 
-tasks = [
-    {"id": 1, "title": "Learn FastAPI", "done": False},
-    {"id": 2, "title": "Build CRUD API", "done": False},
-    {"id": 3, "title": "Test the API", "done": True}
-]
-
 
 @app.get("/")
 def root():
@@ -57,14 +51,34 @@ def health():
 
 @app.get("/tasks")
 def get_tasks():
-    return tasks
+    cursor.execute("SELECT * FROM tasks")
+    rows = cursor.fetchall()
+
+    return [
+        {
+            "id": row[0],
+            "title": row[1],
+            "done": bool(row[2])
+        }
+        for row in rows
+    ]
 
 
 @app.get("/tasks/{task_id}")
 def get_task(task_id: int):
-    for task in tasks:
-        if task["id"] == task_id:
-            return task
+    cursor.execute(
+        "SELECT * FROM tasks WHERE id = ?",
+        (task_id,)
+    )
+
+    row = cursor.fetchone()
+
+    if row:
+        return {
+            "id": row[0],
+            "title": row[1],
+            "done": bool(row[2])
+        }
 
     return JSONResponse(
         status_code=404,
