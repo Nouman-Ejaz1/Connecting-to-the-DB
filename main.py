@@ -118,35 +118,60 @@ async def create_task(request: Request):
 async def update_task(task_id: int, request: Request):
     data = await request.json()
 
-    for task in tasks:
-        if task["id"] == task_id:
-            if "title" in data:
-                if not data["title"].strip():
-                    return JSONResponse(
-                        status_code=400,
-                        content={"error": "Title cannot be empty"}
-                    )
-                task["title"] = data["title"]
-
-            if "done" in data:
-                task["done"] = data["done"]
-
-            return task
-
-    return JSONResponse(
-        status_code=404,
-        content={"error": f"Task {task_id} not found"}
+    cursor.execute(
+        "SELECT * FROM tasks WHERE id = ?",
+        (task_id,)
     )
+
+    task = cursor.fetchone()
+
+    if not task:
+        return JSONResponse(
+            status_code=404,
+            content={"error": f"Task {task_id} not found"}
+        )
+
+    title = task[1]
+    done = bool(task[2])
+
+    if "title" in data:
+        if not data["title"].strip():
+            return JSONResponse(
+                status_code=400,
+                content={"error": "Title cannot be empty"}
+            )
+
+        title = data["title"]
+
+    if "done" in data:
+        done = data["done"]
+
+    cursor.execute(
+        "UPDATE tasks SET title = ?, done = ? WHERE id = ?",
+        (title, int(done), task_id)
+    )
+
+    conn.commit()
+
+    return {
+        "id": task_id,
+        "title": title,
+        "done": done
+    }
 
 
 @app.delete("/tasks/{task_id}", status_code=204)
 def delete_task(task_id: int):
-    for task in tasks:
-        if task["id"] == task_id:
-            tasks.remove(task)
-            return
-
-    return JSONResponse(
-        status_code=404,
-        content={"error": f"Task {task_id} not found"}
+    cursor.execute(
+        "DELETE FROM tasks WHERE id = ?",
+        (task_id,)
     )
+
+    if cursor.rowcount == 0:
+        return JSONResponse(
+            status_code=404,
+            content={"error": f"Task {task_id} not found"}
+        )
+
+    conn.commit()
+    return
