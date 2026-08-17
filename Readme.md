@@ -1,6 +1,6 @@
 # FastAPI CRUD API
 
-A simple Task API made with Python and FastAPI.
+A simple Task API made with Python, FastAPI and SQLite.
 
 ![Swagger UI](images/swagger_ui.png)
 
@@ -9,6 +9,7 @@ A simple Task API made with Python and FastAPI.
 * Python
 * FastAPI
 * Uvicorn
+* SQLite
 
 ## Run it
 
@@ -54,43 +55,88 @@ Send:
 
 ```json
 {
-  "title": "go to the market"
+  "title": "Learn SQLite"
 }
 ```
 
-The API creates the task with a new ID and `done` starts as `false`.
+The API creates the task, saves it in the database and gives it a new ID.
+
+The `done` value starts as `false`.
 
 ## Update a task
 
-You can update the title or done status.
+You can update the title or the done status.
 
 ```json
 {
-  "title": "Buy groceries",
+  "title": "Learn SQLite better",
   "done": true
 }
 ```
 
-## Notes
+An empty title is rejected.
 
-The tasks are stored in a Python list for now, so they disappear when the server is stopped.
+If the task does not exist, the API returns a 404 error.
 
-This project was built step by step to practice CRUD APIs with FastAPI.
+## Delete a task
 
+You can delete a task by using its ID.
 
+If the task exists, the API returns `204 No Content`.
 
-## AI vs Me
+If it does not exist, the API returns a 404 error.
 
-I gave the same CRUD API task to an AI after building my own version. I kept the AI code in `ai-version/` and compared both versions.
+## Database
 
-### Prompt I used
+The tasks are stored in:
 
-> Build a FastAPI CRUD Task API in Python. Use an in-memory list and include GET `/`, GET `/health`, GET `/tasks`, GET `/tasks/{task_id}`, POST `/tasks`, PUT `/tasks/{task_id}` and DELETE `/tasks/{task_id}`. Tasks should have `id`, `title` and `done`. POST should return 201 and reject a missing or empty title with 400. PUT should update a task and return 404 if it does not exist. DELETE should return 204 and 404 when the task does not exist.Include Swagger UI, and keep the project clean and professional without using a database.
+```text
+tasks.db
+```
 
-### What I found
+The API uses SQLite queries to read, create, update and delete the tasks.
 
-* **AI did better:** It used Pydantic models, better validation and much better Swagger documentation. Its comments also made the code easier to scan.
-* **AI added things I didn't ask for:** It added timestamps, descriptions, search, filtering, pagination and a statistics endpoint.
-* **My prompt missed:** I said to make it professional but didn't clearly say not to add extra features. The AI made those decisions itself.
+I also tested the database directly using SQL.
 
-For the rematch, I would make the scope stricter and clearly tell the AI to keep only the required fields and endpoints.
+### Insert query
+
+![Insert query](images/Insert_query.png)
+
+### Insert query result
+
+![Insert query result](images/insert_query_result.png)
+
+### Update query
+
+![Update query](images/update_query.png)
+
+### Update query result
+
+![Update query result](images/update_query_result.png)
+
+### Delete query
+
+![Delete query](images/Delete_query.png)
+
+## What I learned
+
+I started with the tasks stored in Python and then changed the API to use SQLite.
+
+I learned how to use SQL queries from Python to get, insert, update and delete data.
+
+I also tested the API endpoints and checked that the data stayed in the database after restarting the server.
+
+## Project files
+
+```text
+main.py
+Readme.md
+tasks.db
+images/
+    Delete_query.png
+    Insert_query.png
+    insert_query_result.png
+    swagger_ui.png
+    update_query.png
+    update_query_result.png
+```
